@@ -8,75 +8,165 @@ import {
   KeyboardAvoidingView,
   Platform,
   ScrollView,
+  Image,
+  SafeAreaView,
 } from 'react-native';
 
 const ChatApp = () => {
-  const [messages, setMessages] = useState([]); // all chat messages
-  const [text, setText] = useState(''); // what user types
-  const [hasReply, setHasReply] = useState(false); // check if reply is shown
-  const [idCount, setIdCount] = useState(1); // simple counter for IDs
+  const [messages, setMessages] = useState([]);
+  const [text, setText] = useState('');
+  const [hasReply, setHasReply] = useState(false);
+  const [idCount, setIdCount] = useState(1);
 
   const sendMessage = () => {
     if (text.trim() === '') return;
 
-    // add my message
     const myMessage = { id: idCount, sender: 'me', content: text };
-    setMessages([...messages, myMessage]);
+    const updatedMessages = [...messages, myMessage];
+    setMessages(updatedMessages);
     setIdCount(idCount + 1);
     setText('');
 
-    // show reply only after first message
     if (!hasReply) {
-      const replyMessage = { id: idCount + 1, sender: 'other', content: 'Gwapa ka' };
-      setMessages([...messages, myMessage, replyMessage]);
+      const replyMessage = {
+        id: idCount + 1,
+        sender: 'other',
+        content: 'Gwapa ka',
+      };
+      setMessages([...updatedMessages, replyMessage]);
       setIdCount(idCount + 2);
       setHasReply(true);
     }
   };
 
   return (
-    <KeyboardAvoidingView
-      style={styles.container}
-      behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-    >
-      <Text style={styles.title}>Chat App</Text>
+    <SafeAreaView style={styles.safeArea}>
+      <KeyboardAvoidingView
+        style={styles.container}
+        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+        keyboardVerticalOffset={Platform.OS === 'android' ? 80 : 0}
+      >
+        <Text style={styles.title}>Chat App</Text>
 
-      <ScrollView style={styles.chatBox}>
-        {messages.map((msg) => (
-          <Text
-            key={msg.id}
-            style={msg.sender === 'me' ? styles.myMessage : styles.otherMessage}
-          >
-            {msg.content}
-          </Text>
-        ))}
-      </ScrollView>
+        <ScrollView
+          style={styles.chatBox}
+          contentContainerStyle={{ paddingBottom: 100 }}
+          keyboardShouldPersistTaps="handled"
+        >
+          {messages.map((msg) => (
+            <View
+              key={msg.id}
+              style={[
+                styles.messageRow,
+                msg.sender === 'me' ? styles.myRow : styles.otherRow,
+              ]}
+            >
+              {msg.sender === 'other' && (
+                <Image
+                  source={require('./assets/receiver.jpg')}
+                  style={styles.chathead}
+                />
+              )}
+              <View style={styles.messageBubble}>
+                <Text
+                  style={msg.sender === 'me' ? styles.myMessage : styles.otherMessage}
+                >
+                  {msg.content}
+                </Text>
+              </View>
+              {msg.sender === 'me' && (
+                <Image
+                  source={require('./assets/sender.jpg')}
+                  style={styles.chathead}
+                />
+              )}
+            </View>
+          ))}
+        </ScrollView>
 
-      <View style={styles.inputRow}>
-        <TextInput
-          style={styles.input}
-          value={text}
-          onChangeText={setText}
-          placeholder="Type a message..."
-        />
-        <Button title="Send" onPress={sendMessage} />
-      </View>
-    </KeyboardAvoidingView>
+        <View style={styles.inputRow}>
+          <TextInput
+            style={styles.input}
+            value={text}
+            onChangeText={setText}
+            placeholder="Type a message..."
+            placeholderTextColor="#888"
+          />
+          <Button title="Send" onPress={sendMessage} />
+        </View>
+      </KeyboardAvoidingView>
+    </SafeAreaView>
   );
 };
 
 const styles = StyleSheet.create({
+  safeArea: {
+    flex: 1,
+    backgroundColor: 'purple',
+  },
   container: {
     flex: 1,
-    backgroundColor: 'purple', // 💜 purple background
     padding: 20,
   },
-  title: { fontSize: 20, fontWeight: 'bold', textAlign: 'center', marginBottom: 10, color: 'white' },
-  chatBox: { flex: 1, marginBottom: 50 },
-  myMessage: { textAlign: 'right', color: 'yellow', marginVertical: 5 },
-  otherMessage: { textAlign: 'left', color: 'white', marginVertical: 5 },
-  inputRow: { flexDirection: 'row', alignItems: 'center' },
-  input: { flex: 1, borderWidth: 3, borderColor: 'black', padding: 10, marginRight: 8, backgroundColor: 'white' },
+  title: {
+    fontSize: 20,
+    fontWeight: 'bold',
+    textAlign: 'center',
+    marginBottom: 10,
+    color: 'white',
+  },
+  chatBox: {
+    flex: 1,
+  },
+  messageRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginVertical: 5,
+  },
+  myRow: {
+    justifyContent: 'flex-end',
+  },
+  otherRow: {
+    justifyContent: 'flex-start',
+  },
+  chathead: {
+    width: 30,
+    height: 30,
+    borderRadius: 15,
+    marginHorizontal: 5,
+  },
+  messageBubble: {
+    maxWidth: '70%',
+    padding: 10,
+    borderRadius: 10,
+    backgroundColor: '#ffffff20',
+  },
+  myMessage: {
+    textAlign: 'right',
+    color: 'yellow',
+  },
+  otherMessage: {
+    textAlign: 'left',
+    color: 'white',
+  },
+  inputRow: {
+    position: 'absolute',
+    bottom: 10,
+    left: 20,
+    right: 20,
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: 'purple',
+  },
+  input: {
+    flex: 1,
+    borderWidth: 3,
+    borderColor: 'black',
+    padding: 10,
+    marginRight: 8,
+    backgroundColor: 'white',
+    color: 'black',
+  },
 });
 
 export default ChatApp;
