@@ -12,12 +12,12 @@ import {
 } from 'react-native';
 
 const CommentApp = () => {
+  // 🖼️ The top pinned post (image post instead of verse)
   const topPost = {
     id: '0',
     name: 'Gellan Golosino',
     avatar: require('../assets/gellan.jpeg'),
-    verse: 'Jeremiah 29:11',
-    text: '“For I know the plans I have for you,” declares the Lord, “plans to prosper you and not to harm you, plans to give you hope and a future.”',
+    postImage: require('../assets/sender.jpg'), // <-- Added: The image post
     timestamp: 'Pinned',
     isPost: true,
   };
@@ -65,9 +65,15 @@ const CommentApp = () => {
           <Text style={styles.name}>{item.name}</Text>
           <Text style={styles.timestamp}>{item.timestamp}</Text>
         </View>
-        {item.verse ? <Text style={styles.verse}>{item.verse}</Text> : null}
-        <Text style={styles.text}>{item.text}</Text>
 
+        {/* 🖼️ If this is a post, show the image instead of verse/text */}
+        {item.isPost && item.postImage ? (
+          <Image source={item.postImage} style={styles.postImage} />
+        ) : (
+          <Text style={styles.text}>{item.text}</Text>
+        )}
+
+        {/* Reactions for comments only */}
         {!item.isPost && (
           <View style={styles.emojiRow}>
             {emojis.map((emoji, index) => (
@@ -143,12 +149,11 @@ const styles = StyleSheet.create({
     elevation: 3,
   },
   postCard: {
-    backgroundColor: '#D0E8FF', // Light blue
+    backgroundColor: '#D0E8FF',
   },
   commentBox: {
     backgroundColor: '#fff',
     marginLeft: 20,
-    marginRight: 0,
   },
   avatar: {
     width: 40,
@@ -171,10 +176,11 @@ const styles = StyleSheet.create({
     fontSize: 12,
     color: '#999',
   },
-  verse: {
-    fontStyle: 'italic',
-    color: '#555',
-    marginTop: 4,
+  postImage: {
+    width: '100%',
+    height: 250,
+    borderRadius: 10,
+    marginTop: 8,
   },
   text: {
     marginTop: 4,
