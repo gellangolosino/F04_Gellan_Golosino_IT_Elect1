@@ -7,12 +7,14 @@ import RegisterScreen from "./RegisterScreen";
 import HomeScreen from "./HomeScreen";
 import ChatListScreen from "./ChatListScreen";
 import ChatScreen from "./ChatScreen";
+import CommentApp from "./CommentApp";
 
 export default function App() {
   const [isLoading, setIsLoading] = useState(true);
   const [currentScreen, setCurrentScreen] = useState("login");
   const [currentUser, setCurrentUser] = useState(null);
   const [selectedChatUser, setSelectedChatUser] = useState(null);
+  const [showComments, setShowComments] = useState(false);
 
   useEffect(() => {
     initializeApp();
@@ -30,9 +32,9 @@ export default function App() {
 
   const handleLogin = async (username, password) => {
     const result = await loginUser(username, password);
-
     if (result.success) {
       setCurrentUser(result.user);
+      setCurrentScreen("home");
       Alert.alert("Success", "Login successful!");
     } else {
       Alert.alert("Login Failed", result.error);
@@ -41,7 +43,6 @@ export default function App() {
 
   const handleRegister = async (username, email, password) => {
     const result = await registerUser(username, email, password);
-
     if (result.success) {
       Alert.alert("Success", "Registration successful! Please login.", [
         { text: "OK", onPress: () => setCurrentScreen("login") },
@@ -60,30 +61,27 @@ export default function App() {
           setCurrentUser(null);
           setCurrentScreen("login");
           setSelectedChatUser(null);
+          setShowComments(false);
         },
         style: "destructive",
       },
     ]);
   };
 
-  const handleOpenChat = () => {
-    setCurrentScreen("chatList");
-  };
-
+  const handleOpenChat = () => setCurrentScreen("chatList");
   const handleSelectChatUser = (user) => {
     setSelectedChatUser(user);
     setCurrentScreen("chat");
   };
-
   const handleBackToHome = () => {
     setCurrentScreen("home");
     setSelectedChatUser(null);
   };
-
   const handleBackToChatList = () => {
     setCurrentScreen("chatList");
     setSelectedChatUser(null);
   };
+  const handleOpenComments = () => setShowComments(true);
 
   if (isLoading) {
     return (
@@ -94,6 +92,19 @@ export default function App() {
   }
 
   if (currentUser) {
+    // ✅ Show CommentApp when toggled
+    if (showComments) {
+      return (
+        <>
+          <CommentApp
+            user={currentUser}                 // pass logged-in user
+            onBack={() => setShowComments(false)} // back to HomeScreen
+          />
+          <StatusBar style="auto" />
+        </>
+      );
+    }
+
     if (currentScreen === "chat" && selectedChatUser) {
       return (
         <>
@@ -126,6 +137,7 @@ export default function App() {
           user={currentUser}
           onLogout={handleLogout}
           onOpenChat={handleOpenChat}
+          onOpenComments={handleOpenComments}
         />
         <StatusBar style="auto" />
       </>

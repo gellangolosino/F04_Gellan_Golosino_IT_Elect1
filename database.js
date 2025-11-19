@@ -34,12 +34,19 @@ export const initDatabase = async () => {
       );
     `);
 
+    // Initialize comments table
+    await initCommentsTable();
+
     console.log("Database initialized successfully");
   } catch (error) {
     console.error("Error initializing database:", error);
     throw error;
   }
 };
+
+/* ===========================
+      USER FUNCTIONS
+=========================== */
 
 export const registerUser = async (username, email, password) => {
   try {
@@ -73,7 +80,6 @@ export const loginUser = async (username, password) => {
       return { success: false, error: "Invalid username or password" };
     }
 
-    // Ensure password is a string and compare
     const passwordStr = String(password);
     const passwordMatch = bcrypt.compareSync(passwordStr, user.password);
 
@@ -107,9 +113,10 @@ export const getAllUsers = async () => {
   }
 };
 
-// Chat Functions
+/* ===========================
+      CHAT FUNCTIONS
+=========================== */
 
-// Get all users except current user (for chat list)
 export const getChatUsers = async (currentUserId) => {
   try {
     const users = await db.getAllAsync(
@@ -123,7 +130,6 @@ export const getChatUsers = async (currentUserId) => {
   }
 };
 
-// Send a message
 export const sendMessage = async (senderId, receiverId, message) => {
   try {
     const result = await db.runAsync(
@@ -137,7 +143,6 @@ export const sendMessage = async (senderId, receiverId, message) => {
   }
 };
 
-// Get messages between two users
 export const getMessages = async (userId1, userId2) => {
   try {
     const messages = await db.getAllAsync(
@@ -156,7 +161,6 @@ export const getMessages = async (userId1, userId2) => {
   }
 };
 
-// Mark messages as read
 export const markMessagesAsRead = async (senderId, receiverId) => {
   try {
     await db.runAsync(
@@ -170,7 +174,6 @@ export const markMessagesAsRead = async (senderId, receiverId) => {
   }
 };
 
-// Get unread message count
 export const getUnreadCount = async (userId) => {
   try {
     const result = await db.getFirstAsync(
@@ -184,3 +187,49 @@ export const getUnreadCount = async (userId) => {
   }
 };
 
+/* ===========================
+      COMMENTS SYSTEM
+=========================== */
+
+export const initCommentsTable = async () => {
+  await db.execAsync(`
+    CREATE TABLE IF NOT EXISTS comments (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      user TEXT,
+      text TEXT,
+      timestamp TEXT DEFAULT CURRENT_TIMESTAMP
+    );
+  `);
+};
+
+export const addComment = async (user, text) => {
+  try {
+    await db.runAsync(
+      `INSERT INTO comments (user, text) VALUES (?, ?)`,
+      [user, text]
+    );
+    return { success: true };
+  } catch (e) {
+    return { success: false, error: e.message };
+  }
+};
+
+export const getComments = async () => {
+  try {
+    const comments = await db.getAllAsync(
+      `SELECT * FROM comments ORDER BY timestamp DESC`
+    );
+    return comments;
+  } catch (e) {
+    return [];
+  }
+};
+
+export const deleteComment = async (id) => {
+  try {
+    await db.runAsync(`DELETE FROM comments WHERE id = ?`, [id]);
+    return { success: true };
+  } catch (e) {
+    return { success: false, error: e.message };
+  }
+};

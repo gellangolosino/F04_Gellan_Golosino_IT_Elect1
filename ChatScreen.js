@@ -65,7 +65,7 @@ const ChatScreen = ({ currentUser, selectedUser, onBack }) => {
       >
         {!isMyMessage && (
           <Image
-            source={require("./assets/receiver.jpg")}
+            source={require("./assets/sender.jpg")}
             style={styles.messageAvatar}
           />
         )}
@@ -97,7 +97,7 @@ const ChatScreen = ({ currentUser, selectedUser, onBack }) => {
         </View>
         {isMyMessage && (
           <Image
-            source={require("./assets/sender.jpg")}
+            source={require("./assets/receiver.jpg")}
             style={styles.messageAvatar}
           />
         )}
